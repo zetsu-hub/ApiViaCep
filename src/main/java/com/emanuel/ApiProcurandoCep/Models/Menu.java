@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.util.Scanner;
 
 public class Menu extends ObterDados {
-    public void menu() throws IOException, InterruptedException {
+    public static void menu() throws IOException, InterruptedException {
         ObterDados escolha = new ObterDados();
 
         Scanner leitor = new Scanner(System.in);
@@ -16,13 +16,22 @@ public class Menu extends ObterDados {
         System.out.println("3. Sair");
 
         System.out.println("\nEscolha uma das opções acima: ");
-        var escolhaDasOpcoes = leitor.nextLine();
+        var escolhaDasOpcoes = leitor.nextInt();
+        leitor.nextLine();
         System.out.println("\n");
 
-        if (escolhaDasOpcoes.equals("1")){
-            escolha.dadosPorCep();
-        } else if (escolhaDasOpcoes.equals("2")) {
-            escolha.buscaPorEndereco();
+        switch (escolhaDasOpcoes){
+            case 1:
+                escolha.dadosPorCep();
+                break;
+            case 2:
+                escolha.buscaPorEndereco();
+                break;
+            case 3:
+                System.out.println("Muito obrigado por usar nosso progama! Esperamos ver você por aqui novamente :)");
+                break;
+            default:
+                System.out.println("Opção inválida... Escolha uma outra opção");
         }
 
 

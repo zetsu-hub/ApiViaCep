@@ -1,17 +1,17 @@
 package com.emanuel.ApiProcurandoCep.Models;
 
+import com.emanuel.ApiProcurandoCep.Interface.DadosCep;
+import com.emanuel.ApiProcurandoCep.Interface.DadosEndereco;
+
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.util.Scanner;
 
-public class ObterDados {
+public class ObterDados extends ConsumoApi {
     Scanner s = new Scanner(System.in);
     private final String ENDERECO_PESQUISA = "https://viacep.com.br/ws/";
     private final String FORMATO_DE_RETORNO = "/json/";
     ConverteDados conversor = new ConverteDados();
+    ConsumoApi consumo = new ConsumoApi();
 
     public void dadosPorCep () throws IOException, InterruptedException {
 
@@ -19,21 +19,15 @@ public class ObterDados {
         var cep = s.nextLine();
         System.out.println("\n");
 
+       var chamadaCep = consumo.
+               obterDados(ENDERECO_PESQUISA + cep.replace(" ", "%20") + FORMATO_DE_RETORNO);
 
-        HttpClient client = HttpClient.newHttpClient();
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(ENDERECO_PESQUISA + cep + FORMATO_DE_RETORNO))
-                .build();
-        HttpResponse<String> response = client
-                .send(request,HttpResponse.BodyHandlers.ofString());
-        var retorno = response.body();
-
-        var dados = conversor.converter(retorno, DadosCep.class);
-
-        System.out.println(dados);
+       var novaChamada = conversor.converter(chamadaCep, DadosCep.class);
+       System.out.println(novaChamada);
     }
 
     public void buscaPorEndereco() throws IOException, InterruptedException {
+
         System.out.println("\nDigite o estado no qual você deseja fazer a busca | Ex:(CE): ");
         var estado = s.nextLine();
         System.out.println("\nAgora digite pela cidade que você deseja fazer a busca: ");
@@ -41,17 +35,15 @@ public class ObterDados {
         System.out.println("\nDigite o logradouro/rua pelo qual deseja buscar");
         var rua = s.nextLine();
 
+        for (int i = 0; i < 10; i++) {
+            var chamadaEndereco = consumo
+                    .obterDados(ENDERECO_PESQUISA + "/" + estado + "/" +
+                            cidade.replace(" ", "%20").toUpperCase()
+                            + "/" + rua.replace("", "%20").toUpperCase()
+                            + FORMATO_DE_RETORNO);
 
-        HttpClient client = HttpClient.newHttpClient();
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(ENDERECO_PESQUISA + estado.toLowerCase() + "/"
-                        + cidade.replace(" ", "+").toLowerCase()
-                        + "/" + rua.replace(" ", "+").toLowerCase() + "/" + FORMATO_DE_RETORNO))
-                .build();
-        HttpResponse<String> response = client
-                .send(request, HttpResponse.BodyHandlers.ofString());
-        var resposta = response.body();
-
-        System.out.println(resposta);
+            var chamadaConvertida = conversor.converter(chamadaEndereco, DadosEndereco.class);
+            System.out.println(chamadaConvertida);
+        }
     }
 }

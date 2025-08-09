@@ -15,9 +15,6 @@ public class ApiProcurandoCepApplication implements CommandLineRunner {
 
 	@Override
 	public void run(String... args) throws Exception {
-		Menu o = new Menu();
-
-		o.menu();
-
+		Menu.menu();
 	}
 }
